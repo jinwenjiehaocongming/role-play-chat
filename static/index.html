@@ -1,0 +1,1870 @@
+<!--<!DOCTYPE html>-->
+<!--<html lang="zh-CN">-->
+<!--<head>-->
+<!--    <meta charset="UTF-8" />-->
+<!--    <meta name="viewport" content="width=device-width, initial-scale=1.0" />-->
+<!--    <title>🎭 角色扮演对话</title>-->
+<!--    <style>-->
+<!--        /* -&#45;&#45;&#45;&#45; 全局重置 -&#45;&#45;&#45;&#45; */-->
+<!--        * {-->
+<!--            margin: 0;-->
+<!--            padding: 0;-->
+<!--            box-sizing: border-box;-->
+<!--            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;-->
+<!--        }-->
+<!--        body {-->
+<!--            height: 100vh;-->
+<!--            background: #f0f2f5;-->
+<!--            display: flex;-->
+<!--            justify-content: center;-->
+<!--            align-items: center;-->
+<!--        }-->
+
+<!--        /* -&#45;&#45;&#45;&#45; 登录卡片 -&#45;&#45;&#45;&#45; */-->
+<!--        #auth-card {-->
+<!--            background: #ffffff;-->
+<!--            padding: 40px 36px;-->
+<!--            border-radius: 28px;-->
+<!--            box-shadow: 0 12px 48px rgba(0, 0, 0, 0.08);-->
+<!--            width: 380px;-->
+<!--            border: 1px solid #e8ecf1;-->
+<!--        }-->
+<!--        #auth-card h2 {-->
+<!--            color: #1a2634;-->
+<!--            text-align: center;-->
+<!--            font-weight: 700;-->
+<!--            font-size: 28px;-->
+<!--            margin-bottom: 6px;-->
+<!--        }-->
+<!--        #auth-card .sub {-->
+<!--            color: #7a8698;-->
+<!--            text-align: center;-->
+<!--            font-size: 14px;-->
+<!--            margin-bottom: 28px;-->
+<!--        }-->
+<!--        #auth-card input {-->
+<!--            width: 100%;-->
+<!--            padding: 14px 16px;-->
+<!--            margin-bottom: 14px;-->
+<!--            background: #f7f9fc;-->
+<!--            border: 1.5px solid #e2e8f0;-->
+<!--            border-radius: 14px;-->
+<!--            color: #1a2634;-->
+<!--            font-size: 15px;-->
+<!--            outline: none;-->
+<!--            transition: 0.2s;-->
+<!--        }-->
+<!--        #auth-card input:focus {-->
+<!--            border-color: #4f7df3;-->
+<!--            box-shadow: 0 0 0 4px rgba(79, 125, 243, 0.12);-->
+<!--        }-->
+<!--        #auth-card input::placeholder {-->
+<!--            color: #aab3c5;-->
+<!--        }-->
+<!--        .btn-group {-->
+<!--            display: flex;-->
+<!--            gap: 12px;-->
+<!--            margin-top: 6px;-->
+<!--        }-->
+<!--        .btn-group button {-->
+<!--            flex: 1;-->
+<!--            padding: 14px 0;-->
+<!--            border: none;-->
+<!--            border-radius: 14px;-->
+<!--            font-weight: 600;-->
+<!--            font-size: 15px;-->
+<!--            cursor: pointer;-->
+<!--            transition: 0.2s;-->
+<!--        }-->
+<!--        #login-btn {-->
+<!--            background: #4f7df3;-->
+<!--            color: white;-->
+<!--        }-->
+<!--        #login-btn:hover {-->
+<!--            background: #3b66d9;-->
+<!--            transform: scale(0.98);-->
+<!--        }-->
+<!--        #register-btn {-->
+<!--            background: #eef2f7;-->
+<!--            color: #1a2634;-->
+<!--        }-->
+<!--        #register-btn:hover {-->
+<!--            background: #e2e8f0;-->
+<!--        }-->
+<!--        #auth-error {-->
+<!--            color: #e74c3c;-->
+<!--            font-size: 13px;-->
+<!--            margin-top: 14px;-->
+<!--            text-align: center;-->
+<!--            min-height: 22px;-->
+<!--        }-->
+
+<!--        /* -&#45;&#45;&#45;&#45; 主界面（flex 布局，彻底解决宽度抖动） -&#45;&#45;&#45;&#45; */-->
+<!--        #app {-->
+<!--            display: none;  /* 登录后显示 */-->
+<!--            width: 100%;-->
+<!--            max-width: 1400px;-->
+<!--            height: 94vh;-->
+<!--            background: #ffffff;-->
+<!--            border-radius: 28px;-->
+<!--            overflow: hidden;-->
+<!--            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.06);-->
+<!--            border: 1px solid #e8ecf1;-->
+<!--            margin: 0 20px;-->
+<!--            display: flex;  /* 关键：flex 容器 */-->
+<!--            flex-direction: row; /* 左右布局 */-->
+<!--            position: relative;-->
+<!--        }-->
+
+<!--        /* -&#45;&#45;&#45;&#45; 左侧边栏（固定宽度） -&#45;&#45;&#45;&#45; */-->
+<!--        #sidebar {-->
+<!--            width: 280px;-->
+<!--            flex-shrink: 0;   /* 不允许收缩 */-->
+<!--            background: #f8faff;-->
+<!--            border-right: 1px solid #e8ecf1;-->
+<!--            padding: 20px 16px;-->
+<!--            display: flex;-->
+<!--            flex-direction: column;-->
+<!--            height: 100%;-->
+<!--            overflow-y: auto;-->
+<!--        }-->
+<!--        #sidebar .user-info {-->
+<!--            display: flex;-->
+<!--            align-items: center;-->
+<!--            gap: 12px;-->
+<!--            padding-bottom: 16px;-->
+<!--            border-bottom: 1px solid #e8ecf1;-->
+<!--            margin-bottom: 16px;-->
+<!--        }-->
+<!--        #sidebar .user-info .avatar-small {-->
+<!--            width: 40px;-->
+<!--            height: 40px;-->
+<!--            border-radius: 50%;-->
+<!--            background: #4f7df3;-->
+<!--            color: white;-->
+<!--            display: flex;-->
+<!--            align-items: center;-->
+<!--            justify-content: center;-->
+<!--            font-weight: 700;-->
+<!--            font-size: 18px;-->
+<!--            flex-shrink: 0;-->
+<!--        }-->
+<!--        #sidebar .user-info .name {-->
+<!--            font-weight: 600;-->
+<!--            color: #1a2634;-->
+<!--            font-size: 16px;-->
+<!--        }-->
+<!--        #sidebar .user-info .logout-btn {-->
+<!--            margin-left: auto;-->
+<!--            background: none;-->
+<!--            border: 1px solid #e2e8f0;-->
+<!--            border-radius: 20px;-->
+<!--            padding: 6px 16px;-->
+<!--            font-size: 13px;-->
+<!--            color: #7a8698;-->
+<!--            cursor: pointer;-->
+<!--            transition: 0.2s;-->
+<!--        }-->
+<!--        #sidebar .user-info .logout-btn:hover {-->
+<!--            background: #fee2e2;-->
+<!--            border-color: #f87171;-->
+<!--            color: #dc2626;-->
+<!--        }-->
+
+<!--        #sidebar label {-->
+<!--            color: #7a8698;-->
+<!--            font-size: 12px;-->
+<!--            font-weight: 600;-->
+<!--            letter-spacing: 0.5px;-->
+<!--            margin-top: 12px;-->
+<!--            margin-bottom: 6px;-->
+<!--        }-->
+<!--        #sidebar select {-->
+<!--            width: 100%;-->
+<!--            padding: 10px 12px;-->
+<!--            border-radius: 12px;-->
+<!--            border: 1.5px solid #e2e8f0;-->
+<!--            background: white;-->
+<!--            color: #1a2634;-->
+<!--            font-size: 14px;-->
+<!--            outline: none;-->
+<!--            cursor: pointer;-->
+<!--            transition: 0.2s;-->
+<!--            margin-bottom: 10px;-->
+<!--        }-->
+<!--        #sidebar select:focus {-->
+<!--            border-color: #4f7df3;-->
+<!--        }-->
+<!--        #new-session-btn {-->
+<!--            width: 100%;-->
+<!--            padding: 12px 0;-->
+<!--            background: #4f7df3;-->
+<!--            color: white;-->
+<!--            font-weight: 600;-->
+<!--            border: none;-->
+<!--            border-radius: 14px;-->
+<!--            cursor: pointer;-->
+<!--            font-size: 15px;-->
+<!--            transition: 0.2s;-->
+<!--            margin-bottom: 16px;-->
+<!--        }-->
+<!--        #new-session-btn:hover {-->
+<!--            background: #3b66d9;-->
+<!--        }-->
+
+<!--        #session-list {-->
+<!--            list-style: none;-->
+<!--            flex: 1;-->
+<!--            overflow-y: auto;-->
+<!--            padding-right: 4px;-->
+<!--        }-->
+<!--        #session-list li {-->
+<!--            padding: 12px 14px;-->
+<!--            background: white;-->
+<!--            border-radius: 12px;-->
+<!--            margin-bottom: 6px;-->
+<!--            color: #1a2634;-->
+<!--            font-size: 14px;-->
+<!--            cursor: pointer;-->
+<!--            transition: 0.15s;-->
+<!--            border-left: 3px solid transparent;-->
+<!--            box-shadow: 0 1px 3px rgba(0,0,0,0.02);-->
+<!--            word-break: break-all;-->
+<!--        }-->
+<!--        #session-list li:hover {-->
+<!--            background: #eef2f7;-->
+<!--            border-left-color: #4f7df3;-->
+<!--        }-->
+<!--        #session-list li.active {-->
+<!--            background: #e6edfc;-->
+<!--            border-left-color: #4f7df3;-->
+<!--        }-->
+<!--        .session-meta {-->
+<!--            font-size: 11px;-->
+<!--            color: #7a8698;-->
+<!--            margin-top: 4px;-->
+<!--        }-->
+
+<!--        /* -&#45;&#45;&#45;&#45; 聊天区域（flex:1 自动占满剩余宽度） -&#45;&#45;&#45;&#45; */-->
+<!--        #chat-area {-->
+<!--            flex: 1;           /* 自动占满剩余空间 */-->
+<!--            min-width: 0;      /* 防止 flex 溢出 */-->
+<!--            display: flex;-->
+<!--            flex-direction: column;-->
+<!--            background: #f0f4fa;-->
+<!--            position: relative;-->
+<!--            overflow: hidden;  /* 防止滚动条导致宽度变化 */-->
+<!--        }-->
+
+<!--        /* 背景图层 */-->
+<!--        #chat-area .bg-layer {-->
+<!--            position: absolute;-->
+<!--            top: 0;-->
+<!--            left: 0;-->
+<!--            right: 0;-->
+<!--            bottom: 0;-->
+<!--            background-size: cover;-->
+<!--            background-position: center;-->
+<!--            background-repeat: no-repeat;-->
+<!--            opacity: 0.12;-->
+<!--            pointer-events: none;-->
+<!--            z-index: 0;-->
+<!--        }-->
+
+<!--        #chat-header,-->
+<!--        #chat-messages,-->
+<!--        #input-area {-->
+<!--            position: relative;-->
+<!--            z-index: 1;-->
+<!--        }-->
+
+<!--        /* -&#45;&#45;&#45;&#45; 聊天头部（固定高度） -&#45;&#45;&#45;&#45; */-->
+<!--        #chat-header {-->
+<!--            padding: 16px 28px;-->
+<!--            background: rgba(255, 255, 255, 0.85);-->
+<!--            backdrop-filter: blur(8px);-->
+<!--            border-bottom: 1px solid #e8ecf1;-->
+<!--            display: flex;-->
+<!--            align-items: center;-->
+<!--            gap: 14px;-->
+<!--            flex-shrink: 0;-->
+<!--            min-height: 74px;-->
+<!--        }-->
+<!--        #chat-header .role-avatar {-->
+<!--            width: 42px;-->
+<!--            height: 42px;-->
+<!--            border-radius: 50%;-->
+<!--            border: 2px solid #e8ecf1;-->
+<!--            object-fit: cover;-->
+<!--            background: #eef2f7;-->
+<!--            flex-shrink: 0;-->
+<!--        }-->
+<!--        #chat-header .role-name {-->
+<!--            font-weight: 600;-->
+<!--            color: #1a2634;-->
+<!--            font-size: 17px;-->
+<!--        }-->
+<!--        #chat-header .badge {-->
+<!--            background: #eef2f7;-->
+<!--            padding: 4px 14px;-->
+<!--            border-radius: 20px;-->
+<!--            font-size: 12px;-->
+<!--            color: #4a5a72;-->
+<!--        }-->
+<!--        #chat-header .spacer {-->
+<!--            flex: 1;-->
+<!--        }-->
+<!--        #chat-header .session-id-label {-->
+<!--            font-size: 12px;-->
+<!--            color: #7a8698;-->
+<!--            white-space: nowrap;-->
+<!--            overflow: hidden;-->
+<!--            text-overflow: ellipsis;-->
+<!--            max-width: 180px;-->
+<!--        }-->
+
+<!--        /* -&#45;&#45;&#45;&#45; 消息列表（滚动） -&#45;&#45;&#45;&#45; */-->
+<!--        #chat-messages {-->
+<!--            flex: 1;-->
+<!--            overflow-y: auto;-->
+<!--            padding: 28px 32px;-->
+<!--            display: flex;-->
+<!--            flex-direction: column;-->
+<!--            gap: 14px;-->
+<!--            background: transparent;-->
+<!--            min-height: 0; /* 防止 flex 溢出 */-->
+<!--        }-->
+
+<!--        /* -&#45;&#45;&#45;&#45; 消息气泡（宽度稳定） -&#45;&#45;&#45;&#45; */-->
+<!--        .msg {-->
+<!--            max-width: 75%;-->
+<!--            padding: 14px 20px;-->
+<!--            border-radius: 18px;-->
+<!--            font-size: 15px;-->
+<!--            line-height: 1.7;-->
+<!--            animation: fadeIn 0.25s ease-out;-->
+<!--            word-wrap: break-word;-->
+<!--            white-space: pre-wrap;-->
+<!--            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.02);-->
+<!--            word-break: break-word;  /* 强制换行，防止长单词撑宽 */-->
+<!--        }-->
+<!--        .msg .role-tag {-->
+<!--            font-size: 11px;-->
+<!--            font-weight: 600;-->
+<!--            opacity: 0.7;-->
+<!--            margin-bottom: 4px;-->
+<!--            display: block;-->
+<!--        }-->
+
+<!--        .msg.human {-->
+<!--            align-self: flex-end;-->
+<!--            background: #4f7df3;-->
+<!--            color: white;-->
+<!--            border-bottom-right-radius: 6px;-->
+<!--        }-->
+<!--        .msg.human .role-tag {-->
+<!--            color: rgba(255,255,255,0.8);-->
+<!--        }-->
+
+<!--        .msg.ai {-->
+<!--            align-self: flex-start;-->
+<!--            background: #ffffff;-->
+<!--            color: #1a2634;-->
+<!--            border-bottom-left-radius: 6px;-->
+<!--            border: 1px solid #e8ecf1;-->
+<!--        }-->
+<!--        .msg.ai .role-tag {-->
+<!--            color: #7a8698;-->
+<!--        }-->
+
+<!--        @keyframes fadeIn {-->
+<!--            from { opacity: 0; transform: translateY(8px); }-->
+<!--            to { opacity: 1; transform: translateY(0); }-->
+<!--        }-->
+
+<!--        /* -&#45;&#45;&#45;&#45; 输入区（固定高度） -&#45;&#45;&#45;&#45; */-->
+<!--        #input-area {-->
+<!--            padding: 16px 28px 24px 28px;-->
+<!--            background: rgba(255, 255, 255, 0.92);-->
+<!--            backdrop-filter: blur(6px);-->
+<!--            border-top: 1px solid #e8ecf1;-->
+<!--            display: flex;-->
+<!--            gap: 12px;-->
+<!--            flex-shrink: 0;-->
+<!--            min-height: 82px;-->
+<!--        }-->
+<!--        #msg-input {-->
+<!--            flex: 1;-->
+<!--            padding: 14px 20px;-->
+<!--            border-radius: 18px;-->
+<!--            border: 1.5px solid #e2e8f0;-->
+<!--            background: white;-->
+<!--            color: #1a2634;-->
+<!--            font-size: 15px;-->
+<!--            outline: none;-->
+<!--            transition: 0.2s;-->
+<!--        }-->
+<!--        #msg-input:focus {-->
+<!--            border-color: #4f7df3;-->
+<!--            box-shadow: 0 0 0 4px rgba(79, 125, 243, 0.1);-->
+<!--        }-->
+<!--        #msg-input::placeholder {-->
+<!--            color: #aab3c5;-->
+<!--        }-->
+<!--        #send-btn {-->
+<!--            padding: 14px 32px;-->
+<!--            background: #4f7df3;-->
+<!--            color: white;-->
+<!--            font-weight: 600;-->
+<!--            border: none;-->
+<!--            border-radius: 18px;-->
+<!--            cursor: pointer;-->
+<!--            transition: 0.2s;-->
+<!--            font-size: 15px;-->
+<!--        }-->
+<!--        #send-btn:hover {-->
+<!--            background: #3b66d9;-->
+<!--        }-->
+<!--        #send-btn:disabled {-->
+<!--            opacity: 0.4;-->
+<!--            cursor: not-allowed;-->
+<!--        }-->
+
+<!--        /* 滚动条 */-->
+<!--        ::-webkit-scrollbar { width: 5px; }-->
+<!--        ::-webkit-scrollbar-track { background: transparent; }-->
+<!--        ::-webkit-scrollbar-thumb { background: #d0d7e2; border-radius: 20px; }-->
+<!--        ::-webkit-scrollbar-thumb:hover { background: #b0bac8; }-->
+<!--    </style>-->
+<!--</head>-->
+<!--<body>-->
+
+<!--&lt;!&ndash; ============================================ &ndash;&gt;-->
+<!--&lt;!&ndash; 登录卡片 &ndash;&gt;-->
+<!--&lt;!&ndash; ============================================ &ndash;&gt;-->
+<!--<div id="auth-card">-->
+<!--    <h2>🎭 角色扮演</h2>-->
+<!--    <p class="sub">登录以继续你的故事</p>-->
+<!--    <input type="text" id="login-username" placeholder="用户名" value="testuser" />-->
+<!--    <input type="password" id="login-password" placeholder="密码" value="123456" />-->
+<!--    <div class="btn-group">-->
+<!--        <button id="login-btn">登录</button>-->
+<!--        <button id="register-btn">注册</button>-->
+<!--    </div>-->
+<!--    <div id="auth-error"></div>-->
+<!--</div>-->
+
+<!--&lt;!&ndash; ============================================ &ndash;&gt;-->
+<!--&lt;!&ndash; 主界面 &ndash;&gt;-->
+<!--&lt;!&ndash; ============================================ &ndash;&gt;-->
+<!--<div id="app">-->
+
+<!--    &lt;!&ndash; 左侧边栏 &ndash;&gt;-->
+<!--    <div id="sidebar">-->
+<!--        <div class="user-info">-->
+<!--            <div class="avatar-small" id="avatar-letter">U</div>-->
+<!--            <span class="name" id="display-username">用户</span>-->
+<!--            <button class="logout-btn" id="logout-btn">退出</button>-->
+<!--        </div>-->
+
+<!--        <label for="role-select">🎭 选择角色</label>-->
+<!--        <select id="role-select">-->
+<!--            <option value="yangyang">秧秧</option>-->
+<!--        </select>-->
+
+<!--        <button id="new-session-btn">✨ 新对话</button>-->
+
+<!--        <label>📂 历史会话</label>-->
+<!--        <ul id="session-list">-->
+<!--            <li style="color:#7a8698; text-align:center; padding:30px 0;">暂无会话</li>-->
+<!--        </ul>-->
+<!--    </div>-->
+
+<!--    &lt;!&ndash; 右侧聊天 &ndash;&gt;-->
+<!--    <div id="chat-area">-->
+<!--        &lt;!&ndash; 背景图层 &ndash;&gt;-->
+<!--        <div class="bg-layer" id="chat-bg-layer"></div>-->
+
+<!--        &lt;!&ndash; 头部 &ndash;&gt;-->
+<!--        <div id="chat-header">-->
+<!--            <img class="role-avatar" id="role-avatar-img" src="/picture/yangyang/avatar.png" alt="头像" />-->
+<!--            <span class="role-name" id="header-role-name">秧秧</span>-->
+<!--            <span class="badge" id="session-role-badge">yangyang</span>-->
+<!--            <span class="spacer"></span>-->
+<!--            <span class="session-id-label" id="session-title">未选择会话</span>-->
+<!--        </div>-->
+
+<!--        &lt;!&ndash; 消息区 &ndash;&gt;-->
+<!--        <div id="chat-messages">-->
+<!--            <div style="color:#7a8698; text-align:center; width:100%; margin-top:50px; font-size:14px;">-->
+<!--                👋 选择或创建一个会话开始聊天-->
+<!--            </div>-->
+<!--        </div>-->
+
+<!--        &lt;!&ndash; 输入区 &ndash;&gt;-->
+<!--        <div id="input-area">-->
+<!--            <input id="msg-input" placeholder="输入消息..." disabled />-->
+<!--            <button id="send-btn" disabled>发送</button>-->
+<!--        </div>-->
+<!--    </div>-->
+<!--</div>-->
+
+<!--&lt;!&ndash; ============================================ &ndash;&gt;-->
+<!--&lt;!&ndash; JavaScript &ndash;&gt;-->
+<!--&lt;!&ndash; ============================================ &ndash;&gt;-->
+<!--<script>-->
+<!--    // ===== 配置 =====-->
+<!--    const API_BASE = "http://127.0.0.1:8001";-->
+<!--    let token = localStorage.getItem("token");-->
+<!--    let currentSessionId = null;-->
+<!--    let currentRole = "yangyang";-->
+<!--    let currentUsername = "";-->
+<!--    let isSending = false;-->
+
+<!--    // 角色显示名映射-->
+<!--    const ROLE_DISPLAY_NAMES = {-->
+<!--        'yangyang': '秧秧',-->
+<!--        // 可扩展其他角色-->
+<!--    };-->
+
+<!--    // ===== DOM 引用 =====-->
+<!--    const authCard = document.getElementById("auth-card");-->
+<!--    const app = document.getElementById("app");-->
+<!--    const authError = document.getElementById("auth-error");-->
+
+<!--    const loginUsername = document.getElementById("login-username");-->
+<!--    const loginPassword = document.getElementById("login-password");-->
+<!--    const loginBtn = document.getElementById("login-btn");-->
+<!--    const registerBtn = document.getElementById("register-btn");-->
+
+<!--    const displayUsername = document.getElementById("display-username");-->
+<!--    const avatarLetter = document.getElementById("avatar-letter");-->
+<!--    const roleSelect = document.getElementById("role-select");-->
+<!--    const newSessionBtn = document.getElementById("new-session-btn");-->
+<!--    const sessionList = document.getElementById("session-list");-->
+<!--    const sessionTitle = document.getElementById("session-title");-->
+<!--    const sessionRoleBadge = document.getElementById("session-role-badge");-->
+<!--    const headerRoleName = document.getElementById("header-role-name");-->
+<!--    const roleAvatarImg = document.getElementById("role-avatar-img");-->
+<!--    const chatMessages = document.getElementById("chat-messages");-->
+<!--    const msgInput = document.getElementById("msg-input");-->
+<!--    const sendBtn = document.getElementById("send-btn");-->
+<!--    const logoutBtn = document.getElementById("logout-btn");-->
+<!--    const bgLayer = document.getElementById("chat-bg-layer");-->
+
+<!--    // ===== 辅助 =====-->
+<!--    function setAuthError(msg) {-->
+<!--        authError.textContent = msg;-->
+<!--    }-->
+
+<!--    function getHeaders() {-->
+<!--        return {-->
+<!--            "Content-Type": "application/json",-->
+<!--            "Authorization": `Bearer ${token}`-->
+<!--        };-->
+<!--    }-->
+
+<!--    function setChatBackground(role) {-->
+<!--        const bgUrl = `/picture/${role}/background.jpg`;-->
+<!--        bgLayer.style.backgroundImage = `url(${bgUrl})`;-->
+<!--        const img = new Image();-->
+<!--        img.onerror = function() {-->
+<!--            bgLayer.style.backgroundImage = 'none';-->
+<!--            bgLayer.style.backgroundColor = '#f0f4fa';-->
+<!--        };-->
+<!--        img.src = bgUrl;-->
+<!--    }-->
+
+<!--    function setRoleAvatar(role) {-->
+<!--        const avatarUrl = `/picture/${role}/avatar.png`;-->
+<!--        roleAvatarImg.src = avatarUrl;-->
+<!--        roleAvatarImg.onerror = function() {-->
+<!--            this.style.display = 'none';-->
+<!--        };-->
+<!--        roleAvatarImg.style.display = 'block';-->
+<!--    }-->
+
+<!--    function updateRoleUI(role) {-->
+<!--        const displayName = ROLE_DISPLAY_NAMES[role] || role;-->
+<!--        headerRoleName.textContent = displayName;-->
+<!--        sessionRoleBadge.textContent = role;-->
+<!--        setRoleAvatar(role);-->
+<!--        setChatBackground(role);-->
+<!--    }-->
+
+<!--    function appendMessage(role, content) {-->
+<!--        const div = document.createElement("div");-->
+<!--        div.className = `msg ${role}`;-->
+<!--        let tag = "";-->
+<!--        if (role === "human") {-->
+<!--            tag = "👤 你";-->
+<!--        } else if (role === "ai") {-->
+<!--            const displayName = ROLE_DISPLAY_NAMES[currentRole] || currentRole;-->
+<!--            tag = `🤖 ${displayName}`;-->
+<!--        } else {-->
+<!--            tag = role;-->
+<!--        }-->
+<!--        div.innerHTML = `<span class="role-tag">${tag}</span>${content}`;-->
+<!--        chatMessages.appendChild(div);-->
+<!--        chatMessages.scrollTop = chatMessages.scrollHeight;-->
+<!--    }-->
+
+<!--    function clearMessages() {-->
+<!--        chatMessages.innerHTML = '';-->
+<!--    }-->
+
+<!--    function showEmptyPlaceholder() {-->
+<!--        chatMessages.innerHTML = `-->
+<!--            <div style="color:#7a8698; text-align:center; width:100%; margin-top:50px; font-size:14px;">-->
+<!--                👋 选择或创建一个会话开始聊天-->
+<!--            </div>-->
+<!--        `;-->
+<!--    }-->
+
+<!--    function setInputEnabled(enabled) {-->
+<!--        msgInput.disabled = !enabled;-->
+<!--        sendBtn.disabled = !enabled;-->
+<!--        if (enabled) msgInput.focus();-->
+<!--    }-->
+
+<!--    function showWelcomeMessage() {-->
+<!--        const displayName = ROLE_DISPLAY_NAMES[currentRole] || currentRole;-->
+<!--        appendMessage("ai", `👋 你好！我是 ${displayName}，我们可以开始聊天了。`);-->
+<!--    }-->
+
+<!--    // ===== 1. 登录/注册 =====-->
+<!--    async function handleAuth(action) {-->
+<!--        const username = loginUsername.value.trim();-->
+<!--        const password = loginPassword.value.trim();-->
+<!--        if (!username || !password) {-->
+<!--            setAuthError("请填写用户名和密码");-->
+<!--            return;-->
+<!--        }-->
+<!--        setAuthError("");-->
+<!--        try {-->
+<!--            const res = await fetch(`${API_BASE}/${action}`, {-->
+<!--                method: "POST",-->
+<!--                headers: { "Content-Type": "application/json" },-->
+<!--                body: JSON.stringify({ username, password })-->
+<!--            });-->
+<!--            const data = await res.json();-->
+<!--            if (!res.ok) {-->
+<!--                setAuthError(data.detail || "操作失败");-->
+<!--                return;-->
+<!--            }-->
+<!--            if (action === "register") {-->
+<!--                setAuthError("✅ 注册成功！请登录");-->
+<!--                return;-->
+<!--            }-->
+<!--            token = data.access_token;-->
+<!--            localStorage.setItem("token", token);-->
+<!--            currentUsername = username;-->
+<!--            localStorage.setItem("username", username);-->
+<!--            showApp();-->
+<!--        } catch (e) {-->
+<!--            setAuthError("网络错误: " + e.message);-->
+<!--        }-->
+<!--    }-->
+
+<!--    loginBtn.onclick = () => handleAuth("login");-->
+<!--    registerBtn.onclick = () => handleAuth("register");-->
+<!--    loginPassword.addEventListener("keydown", (e) => { if (e.key === "Enter") loginBtn.click(); });-->
+<!--    loginUsername.addEventListener("keydown", (e) => { if (e.key === "Enter") loginBtn.click(); });-->
+
+<!--    // ===== 2. 退出登录 =====-->
+<!--    logoutBtn.onclick = function() {-->
+<!--        localStorage.removeItem("token");-->
+<!--        localStorage.removeItem("username");-->
+<!--        token = null;-->
+<!--        currentSessionId = null;-->
+<!--        app.style.display = "none";-->
+<!--        authCard.style.display = "block";-->
+<!--        setInputEnabled(false);-->
+<!--        clearMessages();-->
+<!--        showEmptyPlaceholder();-->
+<!--    };-->
+
+<!--    // ===== 3. 显示主界面 =====-->
+<!--    async function showApp() {-->
+<!--        authCard.style.display = "none";-->
+<!--        app.style.display = "flex";-->
+<!--        displayUsername.textContent = currentUsername;-->
+<!--        avatarLetter.textContent = currentUsername.charAt(0).toUpperCase();-->
+
+<!--        await loadRoles();-->
+<!--        await loadSessions();-->
+<!--        setInputEnabled(false);-->
+<!--        if (currentRole) {-->
+<!--            updateRoleUI(currentRole);-->
+<!--        }-->
+<!--    }-->
+
+<!--    // 自动登录-->
+<!--    if (token) {-->
+<!--        const savedUser = localStorage.getItem("username");-->
+<!--        if (savedUser) {-->
+<!--            currentUsername = savedUser;-->
+<!--            showApp();-->
+<!--        } else {-->
+<!--            localStorage.removeItem("token");-->
+<!--            token = null;-->
+<!--        }-->
+<!--    }-->
+
+<!--    // ===== 4. 加载角色 =====-->
+<!--    async function loadRoles() {-->
+<!--        try {-->
+<!--            const res = await fetch(`${API_BASE}/roles`, { headers: getHeaders() });-->
+<!--            if (!res.ok) throw new Error("获取角色失败");-->
+<!--            const roles = await res.json();-->
+<!--            roleSelect.innerHTML = '';-->
+<!--            if (roles.length === 0) {-->
+<!--                roleSelect.innerHTML = '<option value="yangyang">秧秧</option>';-->
+<!--                currentRole = "yangyang";-->
+<!--            } else {-->
+<!--                roles.forEach(r => {-->
+<!--                    const opt = document.createElement("option");-->
+<!--                    opt.value = r;-->
+<!--                    opt.textContent = ROLE_DISPLAY_NAMES[r] || r;-->
+<!--                    roleSelect.appendChild(opt);-->
+<!--                });-->
+<!--                currentRole = roles[0];-->
+<!--                roleSelect.value = currentRole;-->
+<!--            }-->
+<!--            roleSelect.onchange = () => {-->
+<!--                currentRole = roleSelect.value;-->
+<!--                updateRoleUI(currentRole);-->
+<!--                loadSessions();-->
+<!--                currentSessionId = null;-->
+<!--                sessionTitle.textContent = "未选择会话";-->
+<!--                clearMessages();-->
+<!--                showEmptyPlaceholder();-->
+<!--                setInputEnabled(false);-->
+<!--            };-->
+<!--            updateRoleUI(currentRole);-->
+<!--        } catch (e) {-->
+<!--            console.error("加载角色失败", e);-->
+<!--        }-->
+<!--    }-->
+
+<!--    // ===== 5. 加载会话列表 =====-->
+<!--    async function loadSessions() {-->
+<!--        try {-->
+<!--            const res = await fetch(`${API_BASE}/sessions?role=${currentRole}`, { headers: getHeaders() });-->
+<!--            if (!res.ok) throw new Error("获取会话失败");-->
+<!--            const sessions = await res.json();-->
+<!--            sessionList.innerHTML = '';-->
+<!--            if (sessions.length === 0) {-->
+<!--                sessionList.innerHTML = `-->
+<!--                    <li style="color:#7a8698; text-align:center; padding:30px 0;">暂无会话，点击「新对话」开始</li>-->
+<!--                `;-->
+<!--                return;-->
+<!--            }-->
+<!--            sessions.forEach(s => {-->
+<!--                const li = document.createElement("li");-->
+<!--                const date = new Date(s.created_at);-->
+<!--                const dateStr = date.toLocaleString('zh-CN', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });-->
+<!--                const shortId = s.session_id.length > 22 ? s.session_id.substring(0, 20) + '...' : s.session_id;-->
+<!--                li.innerHTML = `${shortId} <span class="session-meta">${dateStr} · ${s.message_count}条</span>`;-->
+<!--                li.dataset.id = s.session_id;-->
+<!--                if (s.session_id === currentSessionId) li.classList.add('active');-->
+<!--                li.onclick = () => loadSession(s.session_id);-->
+<!--                sessionList.appendChild(li);-->
+<!--            });-->
+<!--        } catch (e) {-->
+<!--            console.error("加载会话列表失败", e);-->
+<!--        }-->
+<!--    }-->
+
+<!--    // ===== 6. 加载会话消息 =====-->
+<!--    async function loadSession(sessionId) {-->
+<!--        currentSessionId = sessionId;-->
+<!--        document.querySelectorAll('#session-list li').forEach(el => el.classList.remove('active'));-->
+<!--        const activeLi = document.querySelector(`#session-list li[data-id="${sessionId}"]`);-->
+<!--        if (activeLi) activeLi.classList.add('active');-->
+
+<!--        const shortId = sessionId.length > 22 ? sessionId.substring(0, 20) + '...' : sessionId;-->
+<!--        sessionTitle.textContent = shortId;-->
+<!--        setInputEnabled(true);-->
+<!--        clearMessages();-->
+
+<!--        try {-->
+<!--            const res = await fetch(`${API_BASE}/session/${sessionId}/messages?role=${currentRole}`, { headers: getHeaders() });-->
+<!--            if (!res.ok) {-->
+<!--                console.warn("加载消息失败，显示欢迎消息");-->
+<!--                showWelcomeMessage();-->
+<!--                return;-->
+<!--            }-->
+<!--            const messages = await res.json();-->
+<!--            if (messages.length === 0) {-->
+<!--                showWelcomeMessage();-->
+<!--            } else {-->
+<!--                messages.forEach(m => {-->
+<!--                    appendMessage(m.role, m.content);-->
+<!--                });-->
+<!--            }-->
+<!--            chatMessages.scrollTop = chatMessages.scrollHeight;-->
+<!--        } catch (e) {-->
+<!--            console.error("加载消息异常:", e);-->
+<!--            showWelcomeMessage();-->
+<!--        }-->
+<!--    }-->
+
+<!--    // ===== 7. 创建新会话 =====-->
+<!--    newSessionBtn.onclick = async () => {-->
+<!--        try {-->
+<!--            const res = await fetch(`${API_BASE}/session/new`, {-->
+<!--                method: "POST",-->
+<!--                headers: getHeaders(),-->
+<!--                body: JSON.stringify({ role: currentRole })-->
+<!--            });-->
+<!--            if (!res.ok) throw new Error("创建会话失败");-->
+<!--            const data = await res.json();-->
+<!--            await loadSessions();-->
+<!--            await loadSession(data.session_id);-->
+<!--        } catch (e) {-->
+<!--            alert("创建新会话失败: " + e.message);-->
+<!--        }-->
+<!--    };-->
+
+<!--    // ===== 8. 发送消息 =====-->
+<!--    async function sendMessage() {-->
+<!--        if (isSending) return;-->
+<!--        const content = msgInput.value.trim();-->
+<!--        if (!content || !currentSessionId) return;-->
+
+<!--        isSending = true;-->
+<!--        sendBtn.disabled = true;-->
+<!--        msgInput.disabled = true;-->
+
+<!--        appendMessage("human", content);-->
+<!--        msgInput.value = '';-->
+
+<!--        try {-->
+<!--            const res = await fetch(`${API_BASE}/session/${currentSessionId}/message?role=${currentRole}`, {-->
+<!--                method: "POST",-->
+<!--                headers: getHeaders(),-->
+<!--                body: JSON.stringify({ content })-->
+<!--            });-->
+<!--            const data = await res.json();-->
+<!--            if (!res.ok) {-->
+<!--                appendMessage("ai", `❌ 错误: ${data.detail || "服务器返回错误"}`);-->
+<!--            } else {-->
+<!--                appendMessage("ai", data.reply);-->
+<!--            }-->
+<!--            await loadSessions();-->
+<!--        } catch (e) {-->
+<!--            appendMessage("ai", `❌ 网络错误: ${e.message}`);-->
+<!--        } finally {-->
+<!--            isSending = false;-->
+<!--            setInputEnabled(true);-->
+<!--            chatMessages.scrollTop = chatMessages.scrollHeight;-->
+<!--        }-->
+<!--    }-->
+
+<!--    sendBtn.onclick = sendMessage;-->
+<!--    msgInput.addEventListener("keydown", (e) => {-->
+<!--        if (e.key === "Enter" && !e.shiftKey) {-->
+<!--            e.preventDefault();-->
+<!--            sendMessage();-->
+<!--        }-->
+<!--    });-->
+
+<!--    console.log("🎭 前端已加载，等待交互...");-->
+<!--</script>-->
+<!--</body>-->
+<!--</html>-->
+
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>🎭 角色扮演对话</title>
+    <style>
+        /* ----- 全局重置 ----- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+        body {
+            height: 100vh;
+            background: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* ----- 登录卡片 ----- */
+        #auth-card {
+            background: #ffffff;
+            padding: 40px 36px;
+            border-radius: 28px;
+            box-shadow: 0 12px 48px rgba(0, 0, 0, 0.08);
+            width: 380px;
+            border: 1px solid #e8ecf1;
+        }
+        #auth-card h2 {
+            color: #1a2634;
+            text-align: center;
+            font-weight: 700;
+            font-size: 28px;
+            margin-bottom: 6px;
+        }
+        #auth-card .sub {
+            color: #7a8698;
+            text-align: center;
+            font-size: 14px;
+            margin-bottom: 28px;
+        }
+        #auth-card input[type="text"],
+        #auth-card input[type="password"] {
+            width: 100%;
+            padding: 14px 16px;
+            margin-bottom: 14px;
+            background: #f7f9fc;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 14px;
+            color: #1a2634;
+            font-size: 15px;
+            outline: none;
+            transition: 0.2s;
+        }
+        #auth-card input:focus {
+            border-color: #4f7df3;
+            box-shadow: 0 0 0 4px rgba(79, 125, 243, 0.12);
+        }
+        #auth-card input::placeholder {
+            color: #aab3c5;
+        }
+        .remember-me {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 14px;
+            color: #4a5a72;
+            font-size: 14px;
+        }
+        .remember-me input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 6px;
+        }
+        .btn-group button {
+            flex: 1;
+            padding: 14px 0;
+            border: none;
+            border-radius: 14px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        #login-btn {
+            background: #4f7df3;
+            color: white;
+        }
+        #login-btn:hover {
+            background: #3b66d9;
+            transform: scale(0.98);
+        }
+        #register-btn {
+            background: #eef2f7;
+            color: #1a2634;
+        }
+        #register-btn:hover {
+            background: #e2e8f0;
+        }
+        #auth-error {
+            color: #e74c3c;
+            font-size: 13px;
+            margin-top: 14px;
+            text-align: center;
+            min-height: 22px;
+        }
+
+        /* ----- 主界面 ----- */
+        #app {
+            display: none;
+            width: 100%;
+            max-width: 1400px;
+            height: 94vh;
+            background: #ffffff;
+            border-radius: 28px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.06);
+            border: 1px solid #e8ecf1;
+            margin: 0 20px;
+            display: flex;
+            flex-direction: row;
+            position: relative;
+        }
+
+        /* ----- 左侧边栏 ----- */
+        #sidebar {
+            width: 280px;
+            flex-shrink: 0;
+            background: #f8faff;
+            border-right: 1px solid #e8ecf1;
+            padding: 20px 16px;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            overflow-y: auto;
+        }
+        #sidebar .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #e8ecf1;
+            margin-bottom: 16px;
+        }
+        #sidebar .user-info .avatar-small {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #4f7df3;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        #sidebar .user-info .name {
+            font-weight: 600;
+            color: #1a2634;
+            font-size: 16px;
+        }
+        #sidebar .user-info .logout-btn {
+            margin-left: auto;
+            background: none;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 6px 16px;
+            font-size: 13px;
+            color: #7a8698;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        #sidebar .user-info .logout-btn:hover {
+            background: #fee2e2;
+            border-color: #f87171;
+            color: #dc2626;
+        }
+
+        #sidebar label {
+            color: #7a8698;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            margin-top: 12px;
+            margin-bottom: 6px;
+        }
+        #sidebar select {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 1.5px solid #e2e8f0;
+            background: white;
+            color: #1a2634;
+            font-size: 14px;
+            outline: none;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-bottom: 10px;
+        }
+        #sidebar select:focus {
+            border-color: #4f7df3;
+        }
+        #new-session-btn {
+            width: 100%;
+            padding: 12px 0;
+            background: #4f7df3;
+            color: white;
+            font-weight: 600;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            font-size: 15px;
+            transition: 0.2s;
+            margin-bottom: 16px;
+        }
+        #new-session-btn:hover {
+            background: #3b66d9;
+        }
+
+        #session-list {
+            list-style: none;
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+        #session-list li {
+            padding: 12px 14px;
+            background: white;
+            border-radius: 12px;
+            margin-bottom: 6px;
+            color: #1a2634;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.15s;
+            border-left: 3px solid transparent;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+            word-break: break-all;
+        }
+        #session-list li:hover {
+            background: #eef2f7;
+            border-left-color: #4f7df3;
+        }
+        #session-list li.active {
+            background: #e6edfc;
+            border-left-color: #4f7df3;
+        }
+        .session-meta {
+            font-size: 11px;
+            color: #7a8698;
+            margin-top: 4px;
+        }
+
+        /* ----- 聊天区域 ----- */
+        #chat-area {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            background: #f0f4fa;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 背景图层 */
+        #chat-area .bg-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            opacity: 0.12;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        #chat-header,
+        #chat-messages,
+        #input-area {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* 加载指示器 */
+        #loading-indicator {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+            background: rgba(255,255,255,0.9);
+            padding: 20px 30px;
+            border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+            color: #1a2634;
+            font-weight: 500;
+        }
+
+        /* ----- 聊天头部 ----- */
+        #chat-header {
+            padding: 16px 28px;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid #e8ecf1;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-shrink: 0;
+            min-height: 74px;
+        }
+        #chat-header .role-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            border: 2px solid #e8ecf1;
+            object-fit: cover;
+            background: #eef2f7;
+            flex-shrink: 0;
+        }
+        #chat-header .role-name {
+            font-weight: 600;
+            color: #1a2634;
+            font-size: 17px;
+        }
+        #chat-header .badge {
+            background: #eef2f7;
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            color: #4a5a72;
+        }
+        #chat-header .spacer {
+            flex: 1;
+        }
+        #chat-header .session-id-label {
+            font-size: 12px;
+            color: #7a8698;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 180px;
+        }
+
+        /* ----- 消息列表 ----- */
+        #chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 28px 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            background: transparent;
+            min-height: 0;
+        }
+
+        .msg {
+            max-width: 75%;
+            padding: 14px 20px;
+            border-radius: 18px;
+            font-size: 15px;
+            line-height: 1.7;
+            animation: fadeIn 0.25s ease-out;
+            word-wrap: break-word;
+            white-space: pre-wrap;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.02);
+            word-break: break-word;
+        }
+        .msg .role-tag {
+            font-size: 11px;
+            font-weight: 600;
+            opacity: 0.7;
+            margin-bottom: 4px;
+            display: block;
+        }
+        .msg.human {
+            align-self: flex-end;
+            background: #4f7df3;
+            color: white;
+            border-bottom-right-radius: 6px;
+        }
+        .msg.human .role-tag {
+            color: rgba(255,255,255,0.8);
+        }
+        .msg.ai {
+            align-self: flex-start;
+            background: #ffffff;
+            color: #1a2634;
+            border-bottom-left-radius: 6px;
+            border: 1px solid #e8ecf1;
+        }
+        .msg.ai .role-tag {
+            color: #7a8698;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ----- 输入区 ----- */
+        #input-area {
+            padding: 16px 28px 24px 28px;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(6px);
+            border-top: 1px solid #e8ecf1;
+            display: flex;
+            gap: 12px;
+            flex-shrink: 0;
+            min-height: 82px;
+        }
+        #msg-input {
+            flex: 1;
+            padding: 14px 20px;
+            border-radius: 18px;
+            border: 1.5px solid #e2e8f0;
+            background: white;
+            color: #1a2634;
+            font-size: 15px;
+            outline: none;
+            transition: 0.2s;
+        }
+        #msg-input:focus {
+            border-color: #4f7df3;
+            box-shadow: 0 0 0 4px rgba(79, 125, 243, 0.1);
+        }
+        #msg-input::placeholder {
+            color: #aab3c5;
+        }
+        #send-btn {
+            padding: 14px 32px;
+            background: #4f7df3;
+            color: white;
+            font-weight: 600;
+            border: none;
+            border-radius: 18px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 15px;
+        }
+        #send-btn:hover {
+            background: #3b66d9;
+        }
+        #send-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #d0d7e2; border-radius: 20px; }
+        ::-webkit-scrollbar-thumb:hover { background: #b0bac8; }
+    </style>
+</head>
+<body>
+
+<!-- ============================================ -->
+<!-- 登录卡片 -->
+<!-- ============================================ -->
+<div id="auth-card">
+    <h2>🎭 角色扮演</h2>
+    <p class="sub">登录以继续你的故事</p>
+    <input type="text" id="login-username" placeholder="用户名" value="testuser" />
+    <input type="password" id="login-password" placeholder="密码" value="123456" />
+    <div class="remember-me">
+        <input type="checkbox" id="remember-me" checked />
+        <label for="remember-me">记住我</label>
+    </div>
+    <div class="btn-group">
+        <button id="login-btn">登录</button>
+        <button id="register-btn">注册</button>
+    </div>
+    <div id="auth-error"></div>
+</div>
+
+<!-- ============================================ -->
+<!-- 主界面 -->
+<!-- ============================================ -->
+<div id="app">
+    <!-- 加载指示器 -->
+    <div id="loading-indicator" style="display:none;">
+        ⏳ 加载中...
+    </div>
+
+    <!-- 左侧边栏 -->
+    <div id="sidebar">
+        <div class="user-info">
+            <div class="avatar-small" id="avatar-letter">U</div>
+            <span class="name" id="display-username">用户</span>
+            <button class="logout-btn" id="logout-btn">退出</button>
+        </div>
+
+        <label for="role-select">🎭 选择角色</label>
+        <select id="role-select">
+            <option value="yangyang">秧秧</option>
+        </select>
+
+        <button id="new-session-btn">✨ 新对话</button>
+
+        <label>📂 历史会话</label>
+        <ul id="session-list">
+            <li style="color:#7a8698; text-align:center; padding:30px 0;">暂无会话</li>
+        </ul>
+    </div>
+
+    <!-- 右侧聊天 -->
+    <div id="chat-area">
+        <!-- 背景图层 -->
+        <div class="bg-layer" id="chat-bg-layer"></div>
+
+        <!-- 头部 -->
+        <div id="chat-header">
+            <img class="role-avatar" id="role-avatar-img" src="/picture/yangyang/avatar.png" alt="头像" />
+            <span class="role-name" id="header-role-name">秧秧</span>
+            <span class="badge" id="session-role-badge">yangyang</span>
+            <span class="spacer"></span>
+            <span class="session-id-label" id="session-title">未选择会话</span>
+        </div>
+
+        <!-- 消息区 -->
+        <div id="chat-messages">
+            <div style="color:#7a8698; text-align:center; width:100%; margin-top:50px; font-size:14px;">
+                👋 选择或创建一个会话开始聊天
+            </div>
+        </div>
+
+        <!-- 输入区 -->
+        <div id="input-area">
+            <input id="msg-input" placeholder="输入消息..." disabled />
+            <button id="send-btn" disabled>发送</button>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- JavaScript -->
+<!-- ============================================ -->
+<script>
+    // ===== 配置 =====
+    // 使用相对路径：本地开发时不变，部署后自动匹配域名
+    const API_BASE = window.location.origin;
+    let token = null;
+    let currentSessionId = null;
+    let currentRole = "yangyang";
+    let currentUsername = "";
+    let isSending = false;
+
+    const ROLE_DISPLAY_NAMES = {
+        'yangyang': '秧秧',
+        // 可扩展其他角色
+    };
+
+    // ===== DOM 引用 =====
+    const authCard = document.getElementById("auth-card");
+    const app = document.getElementById("app");
+    const authError = document.getElementById("auth-error");
+    const loadingIndicator = document.getElementById("loading-indicator");
+
+    const loginUsername = document.getElementById("login-username");
+    const loginPassword = document.getElementById("login-password");
+    const rememberMeCheckbox = document.getElementById("remember-me");
+    const loginBtn = document.getElementById("login-btn");
+    const registerBtn = document.getElementById("register-btn");
+
+    const displayUsername = document.getElementById("display-username");
+    const avatarLetter = document.getElementById("avatar-letter");
+    const roleSelect = document.getElementById("role-select");
+    const newSessionBtn = document.getElementById("new-session-btn");
+    const sessionList = document.getElementById("session-list");
+    const sessionTitle = document.getElementById("session-title");
+    const sessionRoleBadge = document.getElementById("session-role-badge");
+    const headerRoleName = document.getElementById("header-role-name");
+    const roleAvatarImg = document.getElementById("role-avatar-img");
+    const chatMessages = document.getElementById("chat-messages");
+    const msgInput = document.getElementById("msg-input");
+    const sendBtn = document.getElementById("send-btn");
+    const logoutBtn = document.getElementById("logout-btn");
+    const bgLayer = document.getElementById("chat-bg-layer");
+
+    // ===== 辅助 =====
+    function setAuthError(msg) {
+        authError.textContent = msg;
+    }
+
+    function getHeaders() {
+        return {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+        };
+    }
+
+    function setChatBackground(role) {
+        const bgUrl = `/picture/${role}/background.jpg`;
+        bgLayer.style.backgroundImage = `url(${bgUrl})`;
+        const img = new Image();
+        img.onerror = function() {
+            bgLayer.style.backgroundImage = 'none';
+            bgLayer.style.backgroundColor = '#f0f4fa';
+        };
+        img.src = bgUrl;
+    }
+
+    function setRoleAvatar(role) {
+        const avatarUrl = `/picture/${role}/avatar.png`;
+        roleAvatarImg.src = avatarUrl;
+        roleAvatarImg.onerror = function() {
+            this.style.display = 'none';
+        };
+        roleAvatarImg.style.display = 'block';
+    }
+
+    function updateRoleUI(role) {
+        const displayName = ROLE_DISPLAY_NAMES[role] || role;
+        headerRoleName.textContent = displayName;
+        sessionRoleBadge.textContent = role;
+        setRoleAvatar(role);
+        setChatBackground(role);
+    }
+
+    function appendMessage(role, content) {
+        const div = document.createElement("div");
+        div.className = `msg ${role}`;
+        let tag = "";
+        if (role === "human") {
+            tag = "👤 你";
+        } else if (role === "ai") {
+            const displayName = ROLE_DISPLAY_NAMES[currentRole] || currentRole;
+            tag = `🤖 ${displayName}`;
+        } else {
+            tag = role;
+        }
+        div.innerHTML = `<span class="role-tag">${tag}</span>${content}`;
+        chatMessages.appendChild(div);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function clearMessages() {
+        chatMessages.innerHTML = '';
+    }
+
+    function showEmptyPlaceholder() {
+        chatMessages.innerHTML = `
+            <div style="color:#7a8698; text-align:center; width:100%; margin-top:50px; font-size:14px;">
+                👋 选择或创建一个会话开始聊天
+            </div>
+        `;
+    }
+
+    function setInputEnabled(enabled) {
+        msgInput.disabled = !enabled;
+        sendBtn.disabled = !enabled;
+        if (enabled) msgInput.focus();
+    }
+
+    function showWelcomeMessage() {
+        const displayName = ROLE_DISPLAY_NAMES[currentRole] || currentRole;
+        appendMessage("ai", `👋 你好！我是 ${displayName}，我们可以开始聊天了。`);
+    }
+
+    // ===== 存储工具 =====
+    function saveAuthData(token, username, remember) {
+        if (remember) {
+            localStorage.setItem('token', token);
+            localStorage.setItem('username', username);
+            localStorage.setItem('remember_me', 'true');
+        } else {
+            sessionStorage.setItem('token', token);
+            sessionStorage.setItem('username', username);
+            // 清除 localStorage 中的旧数据
+            localStorage.removeItem('token');
+            localStorage.removeItem('username');
+            localStorage.removeItem('remember_me');
+        }
+    }
+
+    function clearAuthData() {
+        localStorage.removeItem('token');
+        localStorage.removeItem('username');
+        localStorage.removeItem('remember_me');
+        sessionStorage.removeItem('token');
+        sessionStorage.removeItem('username');
+    }
+
+    function loadStoredAuth() {
+        // 优先从 localStorage 读取（记住我）
+        let token = localStorage.getItem('token');
+        let username = localStorage.getItem('username');
+        if (token && username) {
+            return { token, username, source: 'local' };
+        }
+        // 其次从 sessionStorage 读取（当前会话）
+        token = sessionStorage.getItem('token');
+        username = sessionStorage.getItem('username');
+        if (token && username) {
+            return { token, username, source: 'session' };
+        }
+        return null;
+    }
+
+    // ===== 1. 登录/注册 =====
+    async function handleAuth(action) {
+        const username = loginUsername.value.trim();
+        const password = loginPassword.value.trim();
+        if (!username || !password) {
+            setAuthError("请填写用户名和密码");
+            return;
+        }
+        setAuthError("");
+        try {
+            const res = await fetch(`${API_BASE}/${action}`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ username, password })
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                setAuthError(data.detail || "操作失败");
+                return;
+            }
+            if (action === "register") {
+                setAuthError("✅ 注册成功！请登录");
+                return;
+            }
+            // 登录成功
+            token = data.access_token;
+            currentUsername = username;
+            const remember = rememberMeCheckbox.checked;
+            saveAuthData(token, username, remember);
+            await showApp();
+        } catch (e) {
+            setAuthError("网络错误: " + e.message);
+        }
+    }
+
+    loginBtn.onclick = () => handleAuth("login");
+    registerBtn.onclick = () => handleAuth("register");
+    loginPassword.addEventListener("keydown", (e) => { if (e.key === "Enter") loginBtn.click(); });
+    loginUsername.addEventListener("keydown", (e) => { if (e.key === "Enter") loginBtn.click(); });
+
+    // ===== 2. 退出登录 =====
+    logoutBtn.onclick = function() {
+        clearAuthData();
+        token = null;
+        currentSessionId = null;
+        app.style.display = "none";
+        authCard.style.display = "block";
+        setInputEnabled(false);
+        clearMessages();
+        showEmptyPlaceholder();
+        // 清空登录框（可选）
+        loginUsername.value = '';
+        loginPassword.value = '';
+        setAuthError('');
+    };
+
+    // ===== 3. 显示主界面 =====
+    async function showApp() {
+        loadingIndicator.style.display = "block";
+        authCard.style.display = "none";
+        app.style.display = "flex";
+        displayUsername.textContent = currentUsername;
+        avatarLetter.textContent = currentUsername.charAt(0).toUpperCase();
+
+        try {
+            // 加载角色列表
+            await loadRoles();
+            // 加载会话列表
+            await loadSessions();
+
+            if (currentRole) {
+                updateRoleUI(currentRole);
+            }
+
+            // 默认禁用输入，等待用户选择会话
+            setInputEnabled(false);
+            clearMessages();
+            showEmptyPlaceholder();
+        } catch (e) {
+            console.error("加载失败:", e);
+            setAuthError("加载数据失败，请刷新页面重试");
+            // 自动退出
+            logoutBtn.click();
+        } finally {
+            loadingIndicator.style.display = "none";
+        }
+    }
+
+    // ===== 4. 加载角色 =====
+    async function loadRoles() {
+        try {
+            const res = await fetch(`${API_BASE}/roles`, { headers: getHeaders() });
+            if (!res.ok) throw new Error("获取角色失败");
+            const roles = await res.json();
+            roleSelect.innerHTML = '';
+            if (roles.length === 0) {
+                roleSelect.innerHTML = '<option value="yangyang">秧秧</option>';
+                currentRole = "yangyang";
+            } else {
+                roles.forEach(r => {
+                    const opt = document.createElement("option");
+                    opt.value = r;
+                    opt.textContent = ROLE_DISPLAY_NAMES[r] || r;
+                    roleSelect.appendChild(opt);
+                });
+                currentRole = roles[0];
+                roleSelect.value = currentRole;
+            }
+            roleSelect.onchange = () => {
+                currentRole = roleSelect.value;
+                updateRoleUI(currentRole);
+                loadSessions();
+                currentSessionId = null;
+                sessionTitle.textContent = "未选择会话";
+                clearMessages();
+                showEmptyPlaceholder();
+                setInputEnabled(false);
+            };
+            updateRoleUI(currentRole);
+        } catch (e) {
+            console.error("加载角色失败", e);
+            throw e;
+        }
+    }
+
+    // ===== 5. 加载会话列表 =====
+    async function loadSessions() {
+        try {
+            const res = await fetch(`${API_BASE}/sessions?role=${currentRole}`, { headers: getHeaders() });
+            if (!res.ok) throw new Error("获取会话失败");
+            const sessions = await res.json();
+            sessionList.innerHTML = '';
+            if (sessions.length === 0) {
+                sessionList.innerHTML = `
+                    <li style="color:#7a8698; text-align:center; padding:30px 0;">暂无会话，点击「新对话」开始</li>
+                `;
+                return;
+            }
+            sessions.forEach(s => {
+                const li = document.createElement("li");
+                const date = new Date(s.created_at);
+                const dateStr = date.toLocaleString('zh-CN', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+                const shortId = s.session_id.length > 22 ? s.session_id.substring(0, 20) + '...' : s.session_id;
+                li.innerHTML = `${shortId} <span class="session-meta">${dateStr} · ${s.message_count}条</span>`;
+                li.dataset.id = s.session_id;
+                if (s.session_id === currentSessionId) li.classList.add('active');
+                li.onclick = () => loadSession(s.session_id);
+                sessionList.appendChild(li);
+            });
+        } catch (e) {
+            console.error("加载会话列表失败", e);
+            throw e;
+        }
+    }
+
+    // ===== 6. 加载会话消息 =====
+    async function loadSession(sessionId) {
+        currentSessionId = sessionId;
+        document.querySelectorAll('#session-list li').forEach(el => el.classList.remove('active'));
+        const activeLi = document.querySelector(`#session-list li[data-id="${sessionId}"]`);
+        if (activeLi) activeLi.classList.add('active');
+
+        const shortId = sessionId.length > 22 ? sessionId.substring(0, 20) + '...' : sessionId;
+        sessionTitle.textContent = shortId;
+        setInputEnabled(true);
+        clearMessages();
+
+        try {
+            const res = await fetch(`${API_BASE}/session/${sessionId}/messages?role=${currentRole}`, { headers: getHeaders() });
+            if (!res.ok) {
+                console.warn("加载消息失败，显示欢迎消息");
+                showWelcomeMessage();
+                return;
+            }
+            const messages = await res.json();
+            if (messages.length === 0) {
+                showWelcomeMessage();
+            } else {
+                messages.forEach(m => {
+                    appendMessage(m.role, m.content);
+                });
+            }
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        } catch (e) {
+            console.error("加载消息异常:", e);
+            showWelcomeMessage();
+        }
+    }
+
+    // ===== 7. 创建新会话 =====
+    newSessionBtn.onclick = async () => {
+        try {
+            const res = await fetch(`${API_BASE}/session/new`, {
+                method: "POST",
+                headers: getHeaders(),
+                body: JSON.stringify({ role: currentRole })
+            });
+            if (!res.ok) throw new Error("创建会话失败");
+            const data = await res.json();
+            await loadSessions();
+            await loadSession(data.session_id);
+        } catch (e) {
+            alert("创建新会话失败: " + e.message);
+        }
+    };
+
+    // ===== 8. 发送消息 =====
+    async function sendMessage() {
+        if (isSending) return;
+        const content = msgInput.value.trim();
+        if (!content || !currentSessionId) return;
+
+        isSending = true;
+        sendBtn.disabled = true;
+        msgInput.disabled = true;
+
+        appendMessage("human", content);
+        msgInput.value = '';
+
+        try {
+            const res = await fetch(`${API_BASE}/session/${currentSessionId}/message?role=${currentRole}`, {
+                method: "POST",
+                headers: getHeaders(),
+                body: JSON.stringify({ content })
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                appendMessage("ai", `❌ 错误: ${data.detail || "服务器返回错误"}`);
+            } else {
+                appendMessage("ai", data.reply);
+            }
+            await loadSessions();
+        } catch (e) {
+            appendMessage("ai", `❌ 网络错误: ${e.message}`);
+        } finally {
+            isSending = false;
+            setInputEnabled(true);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+    }
+
+    sendBtn.onclick = sendMessage;
+    msgInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            sendMessage();
+        }
+    });
+
+    // ===== 9. 自动登录检测 =====
+    (function autoLogin() {
+        const stored = loadStoredAuth();
+        if (stored) {
+            token = stored.token;
+            currentUsername = stored.username;
+            // 注意：如果是 localStorage 记住的，保留；如果是 sessionStorage，也保留
+            // 我们需要确保 token 可用，然后尝试进入主界面
+            // 但为了防止 token 无效，可以加一个验证，这里简单处理
+            // 直接显示主界面
+            (async function() {
+                try {
+                    await showApp();
+                } catch (e) {
+                    console.error("自动登录失败:", e);
+                    clearAuthData();
+                    token = null;
+                    currentUsername = '';
+                    authCard.style.display = "block";
+                    app.style.display = "none";
+                    setAuthError("自动登录失败，请重新登录");
+                }
+            })();
+        } else {
+            // 无存储，显示登录界面
+            authCard.style.display = "block";
+            app.style.display = "none";
+        }
+    })();
+
+    console.log("🎭 前端已加载，等待交互...");
+</script>
+</body>
+</html>
